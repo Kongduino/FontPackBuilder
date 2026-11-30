@@ -8,6 +8,18 @@ Protected Class BDFFont
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
+		Function CodePoints() As Integer()
+		  // Every character the font has, the fonts added with Add BDF font included; unsorted
+		  Dim cps() As Integer
+		  If mGlyphs = Nil Then Return cps
+		  For Each k As Variant In mGlyphs.Keys
+		    cps.Add(k.IntegerValue)
+		  Next
+		  Return cps
+		End Function
+	#tag EndMethod
+
+	#tag Method, Flags = &h0
 		Function FaceName() As String
 		  // The font's FAMILY_NAME, else its file name
 		  Return mFaceName

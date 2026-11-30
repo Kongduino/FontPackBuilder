@@ -8,8 +8,9 @@ Firmware that installs and uses the packs, with Chinese stroke and Korean (ë‚˜ëž
 `font-packs`).
 
 - **Font:** GNU Unifont (16 px) or Fusion Pixel (12 px, Hong Kong forms), both bundled, or any `.ttf`/`.otf`/`.ttc`, or a `.bdf` bitmap font. A BDF font's pixels are copied as they are, at its own size (the size menu gets it); it can be Unicode, JIS X 0208 or JIS X 0201 encoded, as in `mkfontpack.py`. Japanese bitmap fonts made for small screens work this way: [k8x12](https://littlelimit.net/k8x12.htm) (8 x 12) for Japanese glyph forms on 128 x 64 OLEDs, Misaki (8 x 8), Shinonome (12, 14, 16 px).
-- **Characters:** named sets (GB2312, Big5, HKSCS, JIS X 0208, KS X 1001, kana...), Unicode blocks (with a filter),
-  and hex ranges (`1000-109F, U+4E00`). The app counts the selected characters and those the font has.
+- **Characters:** named sets (GB2312, Big5, HKSCS, JIS X 0208 and Windows Japanese CP932, KS X 1001, kana...), every
+  character in the font (for a font made for one language, such as k8x12), Unicode blocks (with a filter), and hex
+  ranges (`1000-109F, U+4E00`). The app counts the selected characters and those the font has.
 - **Size:** 12, 16 or 24 px, one per pack, chosen in the menu before rendering. 24 px is for large screens such as the LilyGo T5 E-Paper's 960 x 540; it needs an outline font (`.ttf`/`.otf`), e.g. [Noto Sans CJK](https://github.com/notofonts/noto-cjk), as the bundled fonts are pixel fonts made for 12 and 16 px.
 - **Glyph editor:** any glyph magnified, with its line box, baseline, pen and advance: draw, move, change the advance,
   revert to the font's. A character the font doesn't have can be drawn from scratch. Edits are kept across renders.

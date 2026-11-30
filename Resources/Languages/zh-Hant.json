@@ -26,6 +26,7 @@
   "main.fileType.pack": "Meshtastic 字型包",
   "main.header.set": "字集",
   "main.header.characters": "字數",
+  "main.sets.all": "字型中的所有字元",
   "main.header.range": "範圍",
   "main.header.block": "Unicode 區段",
   "main.hint.blockFilter": "篩選區段",

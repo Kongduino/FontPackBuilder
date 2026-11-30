@@ -730,7 +730,10 @@ End
 		    lbSets.AddRow("", CharSets.SetDescription(i), Format(CharSets.SetSize(i), "#,##0"))
 		    lbSets.RowTagAt(lbSets.LastAddedRowIndex) = i
 		  Next
-		  
+		  // Every character the font has (mkfontpack.py --set all), for fonts made for one language, such as k8x12
+		  lbSets.AddRow("", "", "")
+		  lbSets.RowTagAt(lbSets.LastAddedRowIndex) = kAllCharactersRow
+
 		  lbBlocks.ColumnTypeAt(0) = DesktopListBox.CellTypes.CheckBox
 		  lbBlocks.HasHeader = True
 		  lbBlocks.HeaderAt(0) = " "
@@ -816,6 +819,9 @@ End
 		  Self.Title = T("main.title")
 		  lbSets.HeaderAt(1) = T("main.header.set")
 		  lbSets.HeaderAt(2) = T("main.header.characters")
+		  For row As Integer = 0 To lbSets.RowCount - 1
+		    If lbSets.RowTagAt(row) = kAllCharactersRow Then lbSets.CellTextAt(row, 1) = T("main.sets.all")
+		  Next
 		  lbBlocks.HeaderAt(1) = T("main.header.range")
 		  lbBlocks.HeaderAt(2) = T("main.header.block")
 		  tfBlockFilter.Hint = T("main.hint.blockFilter")
@@ -879,6 +885,27 @@ End
 		  // The glyph of a code point in the font in use: from the BDF font as it is, else rendered at sizePx
 		  If mBDF <> Nil Then Return mBDF.Render(cp)
 		  Return FontRenderer.Render(mFontName, sizePx, cp)
+		End Function
+	#tag EndMethod
+
+	#tag Method, Flags = &h21
+		Private Function FontCodePoints() As Integer()
+		  // Every character the font in use has: a BDF font's own list, else the code points the font has a glyph for,
+		  // up to plane 3 (the CJK extensions). Found once per font: a scan of an outline font takes a moment
+		  Dim key As String = mFontName + "|" + If(mBDF <> Nil, mBDF.FileNames, "")
+		  If key = mFontCharsKey Then Return mFontChars
+		  mFontCharsKey = key
+		  Dim cps() As Integer
+		  If mBDF <> Nil Then
+		    cps = mBDF.CodePoints
+		  ElseIf mFontName <> "" Then
+		    For cp As Integer = &h20 To &h3FFFF
+		      If cp >= &hD800 And cp <= &hDFFF Then Continue // the surrogates aren't characters
+		      If FontHasGlyph(cp) Then cps.Add(cp)
+		    Next
+		  End If
+		  mFontChars = cps
+		  Return mFontChars
 		End Function
 	#tag EndMethod
 
@@ -994,7 +1021,12 @@ End
 		  // Nil when the glyphs don't fit the format
 		  Dim sets() As String
 		  For row As Integer = 0 To lbSets.RowCount - 1
-		    If lbSets.CellCheckBoxValueAt(row, 0) Then sets.Add(CharSets.SetName(lbSets.RowTagAt(row)))
+		    If Not lbSets.CellCheckBoxValueAt(row, 0) Then Continue
+		    If lbSets.RowTagAt(row) = kAllCharactersRow Then
+		      sets.Add("all")
+		    Else
+		      sets.Add(CharSets.SetName(lbSets.RowTagAt(row)))
+		    End If
 		  Next
 		  Dim now As DateTime = DateTime.Now(New TimeZone(0))
 		  Dim created As String = Str(now.Year) + "-" + Format(now.Month, "00") + "-" + Format(now.Day, "00") + "T" + _
@@ -1100,7 +1132,16 @@ End
 		  // without the control characters, surrogates and non-characters
 		  Dim cps() As Integer
 		  For row As Integer = 0 To lbSets.RowCount - 1
-		    If lbSets.CellCheckBoxValueAt(row, 0) Then Call CharSets.ParseRanges(CharSets.SetRanges(lbSets.RowTagAt(row)), cps)
+		    If Not lbSets.CellCheckBoxValueAt(row, 0) Then Continue
+		    If lbSets.RowTagAt(row) = kAllCharactersRow Then
+		      Dim every() As Integer = FontCodePoints
+		      For Each cp As Integer In every
+		        cps.Add(cp)
+		      Next
+		      lbSets.CellTextAt(row, 2) = If(mFontName = "", "", Format(every.Count, "#,##0"))
+		    Else
+		      Call CharSets.ParseRanges(CharSets.SetRanges(lbSets.RowTagAt(row)), cps)
+		    End If
 		  Next
 		  For Each k As Variant In mCheckedBlocks.Keys
 		    Dim i As Integer = k
@@ -1307,6 +1348,14 @@ End
 	#tag EndProperty
 
 	#tag Property, Flags = &h21
+		Private mFontChars() As Integer
+	#tag EndProperty
+
+	#tag Property, Flags = &h21
+		Private mFontCharsKey As String
+	#tag EndProperty
+
+	#tag Property, Flags = &h21
 		Private mCheckedBlocks As Dictionary
 	#tag EndProperty
 
@@ -1382,6 +1431,9 @@ End
 		Private mWorkSizes() As Integer
 	#tag EndProperty
 
+
+	#tag Constant, Name = kAllCharactersRow, Type = Double, Dynamic = False, Default = \"-1", Scope = Private
+	#tag EndConstant
 
 	#tag Constant, Name = kRenderedStatus, Type = String, Dynamic = False, Default = \"*rendered", Scope = Private
 	#tag EndConstant

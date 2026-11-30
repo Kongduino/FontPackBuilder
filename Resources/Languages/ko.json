@@ -26,6 +26,7 @@
   "main.fileType.pack": "Meshtastic 글꼴 팩",
   "main.header.set": "문자 집합",
   "main.header.characters": "문자 수",
+  "main.sets.all": "글꼴의 모든 문자",
   "main.header.range": "범위",
   "main.header.block": "유니코드 블록",
   "main.hint.blockFilter": "블록 필터",

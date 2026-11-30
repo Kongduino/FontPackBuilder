@@ -26,6 +26,7 @@
   "main.fileType.pack": "Meshtastic Font Pack",
   "main.header.set": "Set",
   "main.header.characters": "Characters",
+  "main.sets.all": "All characters in the font",
   "main.header.range": "Range",
   "main.header.block": "Unicode block",
   "main.hint.blockFilter": "Filter blocks",
